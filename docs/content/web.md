@@ -3,7 +3,7 @@ title: Web App
 description: The Next.js application workspace in the monorepo.
 ---
 
-`apps/web` is the Next.js 16 application with App Router. It consumes components from `packages/ui` and provides the production-ready web experience.
+`apps/web` is the Next.js 16 application with App Router. It uses components from `packages/ui` and provides the production-ready web experience.
 
 ## Development
 
@@ -29,14 +29,14 @@ pnpm --filter web start:storybook  # start Storybook on port 6006
 ## Testing
 
 - **Storybook + Vitest**: interaction and accessibility tests run via `@storybook/addon-vitest`
-- **Cypress**: user flow tests live in `apps/web/cypress/`
+- **Cypress**: user flow specs sit next to the code as `*.cy.ts` files under `apps/web/src/`
 - **Chromatic**: visual regression via CI; publishes Storybook on each PR
 
 ## Key directories
 
-| Path                   | Description                                   |
-| ---------------------- | --------------------------------------------- |
-| `apps/web/app/`        | Next.js App Router pages and layouts          |
-| `apps/web/components/` | App-level components (consumes `packages/ui`) |
-| `apps/web/cypress/`    | Cypress user flow tests                       |
-| `apps/web/stories/`    | Storybook stories for app components          |
+| Path                   | Description                                          |
+| ---------------------- | ---------------------------------------------------- |
+| `apps/web/app/`        | Next.js App Router layout, page and the MSW provider |
+| `apps/web/page/`       | Page-level components                                |
+| `apps/web/src/`        | Feature code, stories and Cypress specs              |
+| `apps/web/.storybook/` | Storybook configuration                              |

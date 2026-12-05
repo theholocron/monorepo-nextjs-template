@@ -20,7 +20,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@theholocron/monorepo-nextjs-template-ui": "workspace:*",
+    "@theholocron/monorepo-nextjs-template-ui": "workspace:^",
     "msw": "catalog:",
     "next": "catalog:",
     "react": "catalog:",
@@ -55,7 +55,7 @@
     "@vitest/coverage-v8": "catalog:",
     "@vitest/eslint-plugin": "catalog:",
     "axe-playwright": "catalog:",
-    "chromatic": "^18.2.0",
+    "chromatic": "catalog:",
     "cypress": "catalog:",
     "eslint": "catalog:",
     "eslint-plugin-cypress": "catalog:",

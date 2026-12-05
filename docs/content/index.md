@@ -9,7 +9,7 @@ sidebar:
 
 ## Structure
 
-```
+```text
 apps/
   web/          Next.js 16 app (App Router)
 packages/

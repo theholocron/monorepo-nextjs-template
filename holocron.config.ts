@@ -1,36 +1,23 @@
-import type { HolocronConfig } from "@theholocron/cli";
 import { defineConfig } from "@theholocron/cli";
-import {
-	compose,
-	monorepoCapability as monorepo,
-	nextjsBundle,
-	node,
-	typecheck,
-	wikiCapability as wiki,
-} from "@theholocron/holocron-config";
+import { compose, withCapabilities } from "@theholocron/cli/presets";
+
+const { withDocs, withMonorepo, withNextjs, withNode, withTypecheck, withWiki } = withCapabilities;
 
 const preset = compose(
-	node(),
-	typecheck(),
-	...nextjsBundle({
-		test: {
-			"wait-on-url": "http://localhost:3000",
-			"run-chromatic": {
-				projects: [
-					{ tokenName: "WEB", workingDir: "apps/web" },
-					{ tokenName: "UI", workingDir: "packages/ui" },
-				],
-			},
-		},
-	}),
-	monorepo(),
-	wiki()
+	withNode(),
+	withTypecheck(),
+	...withNextjs({ test: { "wait-on-url": "http://localhost:3000", "run-chromatic": true } }),
+	withDocs(),
+	withWiki(),
+	withMonorepo()
 );
+
+// `holocron new repo` renames `monorepo-nextjs-template` and fills `<description>` and `<homepage>`; `holocron sync` then
+// writes the workflows, hooks, `turbo.json` and configs this template does not keep.
 export default defineConfig({
 	...preset,
-	description:
-		"A modern Next.js + React component library template for monorepos with pre-configured tools, best practices, and CI/CD setup for rapid application development.",
-	homepage: "https://docs.theholocron.dev/monorepo-nextjs-template/",
+	description: "<description>",
+	homepage: "<homepage>",
 	repo: {
 		...preset.repo,
 		name: "theholocron/monorepo-nextjs-template",
@@ -41,54 +28,31 @@ export default defineConfig({
 			uses_external_packages: false,
 		},
 	},
-	extraRequiredChecks: [
-		...(preset.extraRequiredChecks ?? []),
-		"Storybook Publish: monorepo-nextjs-template-app",
-		"Storybook Publish: monorepo-nextjs-template_ui",
-		"UI Review: monorepo-nextjs-template-app",
-		"UI Review: monorepo-nextjs-template_ui",
-		"UI Tests: monorepo-nextjs-template-app",
-		"UI Tests: monorepo-nextjs-template_ui",
-		"Test / Run Storybook interaction tests",
-		"Test / Test Interactions and Accessibility",
-		"Test / Test User Flow (1)",
-		"Test / Test User Flow (2)",
-		"Test / Test Visual and Composition (UI)",
-		"Test / Test Visual and Composition (WEB)",
-		"audit / Audit the bundle size",
-		"audit / Audit the performance",
-		"codecov/patch/ui",
-		"codecov/patch/web",
-	],
 	tasks: [
 		...preset.tasks,
+		// The secret scan is no per-template decision: every repo made from a template runs it.
+		{ name: "scan:secrets", required: true },
+		// `turbo.json` is generated from the tasks: without `build`, `turbo run build` finds no such task.
+		"build",
+		"lint:unused",
 		{ name: "release", with: { "run-build": true } },
-		"sync",
+		"sync-repo",
 		{
-			name: "deploy",
+			name: "deploy-docs",
 			with: {
-				type: "docs",
-				name: "monorepo-nextjs-template",
-				"storybook-projects": [
-					{ name: "web", workingDir: "apps/web" },
-					{ name: "ui", workingDir: "packages/ui" },
+				preview: true,
+				storybook: [
+					{ name: "web", path: "apps/web" },
+					{ name: "ui", path: "packages/ui" },
 				],
 			},
-			paths: [
-				"docs/**",
-				"apps/web/src/**",
-				"apps/web/.storybook/**",
-				"packages/ui/src/**",
-				"packages/ui/.storybook/**",
-			],
 		},
 	],
 	providers: {
 		...preset.providers,
-		deployment: "vercel",
+		secrets: "github",
 		wiki: ["fern", { domain: "wiki.theholocron.dev", fernOrg: "holocron", icon: "fa-duotone fa-copy" }],
 	},
-	docs: { build: "workflow", https: true },
 	agent: "claude",
 	skills: ["git-safety", "pr-workflow", "commit-standards", "security-review"],
-} satisfies HolocronConfig);
+});
